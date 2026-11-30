@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="ro"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FitSchedule</title>
+<style>
+:root{--accent:#26804d;--bg:#f3f6fb;--ink:#1b2638;--muted:#68758b;--line:#e1e8f1}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Arial,sans-serif;color:var(--ink)}
+header{background:linear-gradient(120deg,var(--accent),#7188ff);color:white;padding:28px 18px}
+.wrap{max-width:900px;margin:auto;padding:0 16px}h1{margin:0 0 8px;font-size:clamp(26px,5vw,36px)}header p{margin:0;opacity:.94}
+.credit{margin-top:16px;font-size:14px;line-height:1.7}main{padding:24px 0 40px}
+.card{background:white;border:1px solid var(--line);border-radius:15px;padding:19px;margin-bottom:16px;box-shadow:0 5px 18px #20365b0a}
+h2{font-size:19px;margin:0 0 14px}label{display:block;font-size:13px;font-weight:bold;margin:12px 0 6px}
+input,select{width:100%;padding:11px;border:1px solid #d5deea;border-radius:9px;font:inherit;background:white;color:var(--ink)}
+button{border:0;border-radius:9px;padding:11px 14px;background:var(--accent);color:white;font-weight:bold;cursor:pointer;margin-top:12px}
+button.secondary{background:#edf1ff;color:#2948b9}button.danger{background:#fff0f0;color:#b53d49}
+.row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.stat{background:#f7f9fd;border-radius:11px;padding:13px}.stat strong{display:block;font-size:24px}.stat span,.muted{font-size:13px;color:var(--muted)}
+.item{border:1px solid var(--line);padding:12px;border-radius:10px;margin-top:9px;display:flex;justify-content:space-between;gap:10px;align-items:center}
+.item small{display:block;color:var(--muted);margin-top:4px}.result{font-size:clamp(26px,5vw,36px);font-weight:bold;color:var(--accent);margin:8px 0}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:0 16px 24px}
+@media(max-width:600px){.row{grid-template-columns:1fr}.stats{gap:6px}.stat{padding:10px}.stat strong{font-size:20px}}
+</style></head><body>
+<header><div class="wrap"><h1>FitSchedule</h1><p>Planifică activitățile zilnice, timpul liber și mișcarea.</p>
+<div class="credit"><strong>Realizat de: Cumpata Denis</strong><br><strong>FEIE, UTM</strong><br>Cursul „TI și Securitate cibernetică”</div>
+</div></header><main class="wrap">
+<section class="card"><h2>Planifică o activitate</h2><form id="f">
+<label>Denumirea activității</label><input id="name" required maxlength="70" placeholder="Ex.: Plimbare în parc">
+<div class="row"><div><label>Data</label><input id="date" type="date" required></div><div><label>Ora</label><input id="time" type="time" required></div></div>
+<div class="row"><div><label>Tipul activității</label><select id="kind"><option>Mișcare</option><option>Odihnă</option><option>Studii</option><option>Activitate personală</option></select></div>
+<div><label>Durata (minute)</label><input id="duration" type="number" min="5" max="600" step="5" value="30" required></div></div>
+<button type="submit">＋ Adaugă în program</button></form></section>
+<section class="card"><h2>Programul meu</h2><div class="stats">
+<div class="stat"><strong id="total">0</strong><span>Activități</span></div><div class="stat"><strong id="minutes">0</strong><span>Minute planificate</span></div><div class="stat"><strong id="done">0</strong><span>Finalizate</span></div></div>
+<div id="list" style="margin-top:12px" class="muted">Programul este gol.</div><button class="secondary" id="clear">Șterge programul</button></section>
+</main>
+<footer>FitSchedule · Proiect educațional · FEIE, UTM</footer>
+<script>
+const key='fitschedule_denis_v1';let data=JSON.parse(localStorage.getItem(key)||'[]'),$=id=>document.getElementById(id);
+function draw(){data.sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));$('total').textContent=data.length;$('minutes').textContent=data.reduce((s,x)=>s+x.duration,0);$('done').textContent=data.filter(x=>x.done).length;
+let box=$('list');box.innerHTML='';if(!data.length){box.textContent='Programul este gol.';return}
+data.forEach(x=>{let d=document.createElement('div');d.className='item';let a=document.createElement('div'),b=document.createElement('strong');b.textContent=x.name;let sm=document.createElement('small');sm.textContent=x.date+' · '+x.time+' · '+x.kind+' · '+x.duration+' min'+(x.done?' · Finalizată':'');a.append(b,sm);let actions=document.createElement('div'),check=document.createElement('button'),del=document.createElement('button');check.className='secondary';check.textContent=x.done?'Redeschide':'Finalizează';check.onclick=()=>{x.done=!x.done;persist()};del.className='danger';del.textContent='Șterge';del.onclick=()=>{data=data.filter(y=>y.id!==x.id);persist()};actions.append(check,del);d.append(a,actions);box.append(d)})}
+function persist(){localStorage.setItem(key,JSON.stringify(data));draw()}
+$('f').onsubmit=e=>{e.preventDefault();data.push({id:Date.now(),name:$('name').value.trim(),date:$('date').value,time:$('time').value,kind:$('kind').value,duration:Number($('duration').value),done:false});e.target.reset();$('duration').value=30;persist()};
+$('clear').onclick=()=>{if(confirm('Ștergi întregul program?')){data=[];localStorage.removeItem(key);draw()}};draw();
+</script></body></html>
